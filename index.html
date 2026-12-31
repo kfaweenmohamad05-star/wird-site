@@ -2047,6 +2047,7 @@ html[data-theme="light"] .header-actions .settings-open{background:linear-gradie
 #main-side-tabs .side-tab:nth-of-type(9){--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203l2.7%205.6%206.1.8-4.5%204.2%201.1%206.1-5.4-3-5.4%203%201.1-6.1L3.2%209.400l6.100-.8z%27/%3E%3C/svg%3E")}
 #main-side-tabs .side-tab:nth-of-type(10){--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%205h16v11H9l-5%204z%27/%3E%3C/svg%3E")}
 </style>
+<style>#splash .sp-sub{margin-top:14px!important}.au-logo small{margin-top:8px!important}</style>
 </head>
 <body>
 
@@ -5598,24 +5599,6 @@ html[data-theme="light"] .ramadan-tab{color:#fff!important}
 #wird-online i{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e99;animation:wirdLive 1.8s infinite}
 @keyframes wirdLive{70%{box-shadow:0 0 0 7px #22c55e00}100%{box-shadow:0 0 0 0 #22c55e00}}
 </style>
-<script>
-(function(){
-  let id=null; try{id=localStorage.getItem('wird_device')}catch(e){}
-  if(!id){id=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,24);try{localStorage.setItem('wird_device',id)}catch(e){}}
-  let box=null,last=0;
-  async function ping(){
-    if(document.hidden||Date.now()-last<20000||!WIRD_MAIL_URL)return;
-    last=Date.now();
-    if(!box){const t=document.querySelector('.header .brand-text');if(!t)return;box=document.createElement('div');box.id='wird-online';box.hidden=true;box.innerHTML='<i></i><span></span>';t.appendChild(box);}
-    const r=await wirdMail({action:'ping',id:id});
-    // لا نعرض أي رقم إلا إذا جاء من الخادم
-    box.hidden=!(r.ok&&r.online>0);
-    if(!box.hidden)box.lastChild.textContent='المتصلون الآن: '+r.online;
-  }
-  window.addEventListener('load',ping);
-  document.addEventListener('visibilitychange',ping);
-  setInterval(ping,60000);
-})();
-</script>
+<script src="online.js"></script>
 </body>
 </html>

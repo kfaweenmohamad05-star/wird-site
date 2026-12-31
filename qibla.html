@@ -139,4 +139,5 @@ $('city').onchange=e=>{const c=C[$('country').value],x=c&&c.cities[e.target.valu
 function words(a){const N=['الشمال','الشرق','الجنوب','الغرب'],i=Math.round(a/90)%4,off=diff(a,i*90),side=N[(i+(off>0?1:3))%4],o=Math.round(Math.abs(off));
  const name=o<7?'نحو '+N[i]:o<30?`نحو ${N[i]} مع ميل إلى ${side}`:`بين ${N[i]} و${side}`;
  const turn=o?`قف ووجهك إلى ${N[i]}، ثم استدر ${o}° إلى ${off>0?'اليمين':'اليسار'}.`:`قف ووجهك إلى ${N[i]}.`;return{name,turn}}
-</script></body></html>
+</script><script src="online.js"></script>
+</body></html>

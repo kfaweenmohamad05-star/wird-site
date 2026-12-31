@@ -81,4 +81,5 @@ html[data-theme="light"] .ramadan-tab{color:#fff!important}
  document.addEventListener('DOMContentLoaded',()=>{try{currentLang=JSON.parse(localStorage.getItem('wird_settings_v1')||'{}').lang||'ar';}catch(e){}translate(document.body,currentLang);new MutationObserver(()=>translate(document.body,currentLang)).observe(document.body,{childList:true,subtree:true});});
 })();
 </script>
+<script src="online.js"></script>
 </body></html>
