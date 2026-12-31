@@ -1,5 +1,5 @@
-const CACHE_NAME = 'wird-shell-v17';
-const APP_SHELL = ['./', './index.html', './feedback.html', './contact.html', './qibla.html', './online.js', './hifz-plan.html', './wird.2027_qr.webp', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE_NAME = 'wird-shell-v18';
+const APP_SHELL = ['./', './index.html', './feedback.html', './contact.html', './qibla.html', './online.js', './notify.js', './hifz-plan.html', './wird.2027_qr.webp', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
@@ -19,3 +19,9 @@ self.addEventListener('fetch', event => {
 });
 
 self.addEventListener('push', event => { let data = {}; try { data = event.data ? event.data.json() : {}; } catch(e) {} event.waitUntil(self.registration.showNotification(data.title || 'حان وقت الصلاة', { body: data.body || 'حان الآن وقت الصلاة', icon: './icon-192.png', badge: './icon-192.png', tag: data.tag || 'wird-prayer' })); });
+
+// فتح التطبيق عند الضغط على الإشعار
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(clients.matchAll({type:'window'}).then(list => list.length ? list[0].focus() : clients.openWindow('./index.html')));
+});
