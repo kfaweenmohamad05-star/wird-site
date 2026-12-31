@@ -1,38 +1,43 @@
-// تنبيهات وِرد (تعمل ما دام التطبيق مفتوحاً أو في الخلفية القريبة)
+// إشعارات وِرد عبر OneSignal (تصل حتى والتطبيق مغلق)
 (function(){
-  const KEY='wird_notify', AR={Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'};
-  const on=()=>{try{return localStorage.getItem(KEY)==='1'&&Notification.permission==='granted'}catch(e){return false}};
-  async function send(title,body,tag){
-    const o={body,tag,icon:'icon-192.png',badge:'icon-192.png',dir:'rtl',lang:'ar'};
-    try{(await navigator.serviceWorker.ready).showNotification(title,o)}catch(e){try{new Notification(title,o)}catch(_){}}
+  const APP_ID='b3d26ac9-b886-4271-9c9a-1658d1a8c0f7';
+  const sdk=document.createElement('script'); sdk.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; sdk.defer=true; document.head.appendChild(sdk);
+  const base=location.pathname.replace(/[^/]*$/,''); // مثل /my-website/
+  let OS=null;
+  window.OneSignalDeferred=window.OneSignalDeferred||[];
+  window.OneSignalDeferred.push(async function(o){
+    await o.init({appId:APP_ID,serviceWorkerPath:base.slice(1)+'push/onesignal/OneSignalSDKWorker.js',serviceWorkerParam:{scope:base+'push/onesignal/'}});
+    OS=o; paint(); sync(); o.User.PushSubscription.addEventListener('change',()=>{paint();sync()});
+  });
+  const on=()=>!!(OS&&OS.User.PushSubscription.optedIn&&OS.User.PushSubscription.id);
+  // إبلاغ السكربت بمدينة المستخدم حتى يرسل بمواقيتها
+  async function sync(){
+    if(!on())return;
+    const place=selectedPrayerPlace();
+    const r=await wirdMail({action:'subscribe',sub:OS.User.PushSubscription.id,city:selectedPrayerCity()[0],country:place.country,method:place.method});
+    if(!r.ok)console.warn('subscribe:',r.message);
   }
-  function once(tag,ts,title,body){
-    const late=Date.now()-ts, k='wird_sent_'+tag, day=new Date(ts).toDateString();
-    if(late<0||late>15*60000||localStorage.getItem(k)===day)return;
-    localStorage.setItem(k,day); send(title,body,tag);
+  function paint(){
+    const b=document.getElementById('wird-notify-btn'); if(!b)return;
+    const v=on(); b.textContent=v?'🔔 الإشعارات مفعّلة (اضغط للإيقاف)':'🔕 تفعيل الإشعارات';
+    b.style.background=v?'#0f9f6e':'transparent'; b.style.color=v?'#fff':'var(--text)'; b.setAttribute('aria-pressed',v);
   }
-  function check(){
-    if(!on()||typeof prayerTimes==='undefined'||!Object.keys(prayerTimes).length)return;
-    const at=k=>prayerTargetTimestamp(prayerTimes[k]);
-    for(const k in AR) if(prayerTimes[k]) once(k,at(k),'حان وقت صلاة '+AR[k],'حيّ على الصلاة، حيّ على الفلاح');
-    once('morning',at('Fajr')+30*60000,'أذكار الصباح ☀️','ابدأ يومك بذكر الله');
-    once('evening',at('Asr')+30*60000,'أذكار المساء 🌙','لا تنسَ أذكار المساء');
-    const eight=new Date();eight.setHours(20,0,0,0);
-    const ramadan=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric'}).format(new Date())==='9';
-    once('motivate',eight.getTime(),ramadan?'ورد رمضان 🌙':'واصل حفظك 📖',ramadan?'أكمل وردك اليومي من القرآن':'صفحة اليوم تقرّبك من الختمة');
+  async function toggle(){
+    if(!OS)return alert('خدمة الإشعارات لم تجهز بعد. تأكد من الإنترنت. على الآيفون ثبّت التطبيق أولاً ثم افتحه من الشاشة الرئيسية.');
+    try{
+      if(on()){const id=OS.User.PushSubscription.id;await OS.User.PushSubscription.optOut();await wirdMail({action:'unsubscribe',sub:id});}
+      else{
+        await OS.Notifications.requestPermission();
+        if(!OS.Notifications.permission)return alert('لم يتم السماح بالإشعارات. فعّلها من إعدادات المتصفح.');
+        await OS.User.PushSubscription.optIn(); setTimeout(()=>{paint();sync()},3000);
+      }
+    }catch(e){alert('تعذر تغيير حالة الإشعارات، حاول مرة أخرى.')}
+    paint();
   }
-  function row(){
-    const f=document.getElementById('set-font'); if(!f||document.getElementById('wird-notify-btn'))return;
-    const b=document.createElement('button');b.type='button';b.id='wird-notify-btn';
-    b.style.cssText='width:100%;padding:13px;margin:10px 0;border-radius:14px;border:1px solid var(--border);font:700 15px inherit;cursor:pointer';
-    const paint=()=>{const v=on();b.textContent=v?'🔔 الإشعارات مفعّلة (اضغط للإيقاف)':'🔕 تفعيل الإشعارات';b.style.background=v?'#0f9f6e':'transparent';b.style.color=v?'#fff':'var(--text)';b.setAttribute('aria-pressed',v)};
-    b.onclick=async()=>{
-      if(on()){localStorage.setItem(KEY,'0');return paint()}
-      if(!('Notification'in window))return alert('متصفحك لا يدعم الإشعارات. على الآيفون ثبّت التطبيق على الشاشة الرئيسية أولاً.');
-      if(await Notification.requestPermission()!=='granted')return alert('لم يتم السماح بالإشعارات. فعّلها من إعدادات المتصفح.');
-      localStorage.setItem(KEY,'1');paint();send('وِرد','تم تفعيل الإشعارات ✓','welcome');check();
-    };
-    f.parentElement.before(b);paint();
-  }
-  row(); setInterval(check,20000); document.addEventListener('visibilitychange',check);
+  const f=document.getElementById('set-font');
+  if(f){const b=document.createElement('button');b.type='button';b.id='wird-notify-btn';
+    b.style.cssText='width:100%;padding:13px;margin:10px 0;border-radius:14px;border:1px solid var(--border);font-weight:700;font-size:15px;cursor:pointer';
+    b.onclick=toggle;f.parentElement.before(b);paint();}
+  document.getElementById('prayer-city')?.addEventListener('change',()=>setTimeout(sync,500));
+  document.getElementById('prayer-country')?.addEventListener('change',()=>setTimeout(sync,500));
 })();
