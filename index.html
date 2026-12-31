@@ -5592,5 +5592,30 @@ html[data-theme="light"] .ramadan-tab{color:#fff!important}
  document.addEventListener('DOMContentLoaded',()=>{try{currentLang=JSON.parse(localStorage.getItem('wird_settings_v1')||'{}').lang||'ar';}catch(e){}translate(document.body,currentLang);new MutationObserver(()=>translate(document.body,currentLang)).observe(document.body,{childList:true,subtree:true});});
 })();
 </script>
+<style>
+#wird-online{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:3px 10px;border:1px solid var(--border);border-radius:99px;font-size:12px;font-weight:700;color:var(--text)}
+#wird-online[hidden]{display:none}
+#wird-online i{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e99;animation:wirdLive 1.8s infinite}
+@keyframes wirdLive{70%{box-shadow:0 0 0 7px #22c55e00}100%{box-shadow:0 0 0 0 #22c55e00}}
+</style>
+<script>
+(function(){
+  let id=null; try{id=localStorage.getItem('wird_device')}catch(e){}
+  if(!id){id=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,24);try{localStorage.setItem('wird_device',id)}catch(e){}}
+  let box=null,last=0;
+  async function ping(){
+    if(document.hidden||Date.now()-last<20000||!WIRD_MAIL_URL)return;
+    last=Date.now();
+    if(!box){const t=document.querySelector('.header .brand-text');if(!t)return;box=document.createElement('div');box.id='wird-online';box.hidden=true;box.innerHTML='<i></i><span></span>';t.appendChild(box);}
+    const r=await wirdMail({action:'ping',id:id});
+    // لا نعرض أي رقم إلا إذا جاء من الخادم
+    box.hidden=!(r.ok&&r.online>0);
+    if(!box.hidden)box.lastChild.textContent='المتصلون الآن: '+r.online;
+  }
+  window.addEventListener('load',ping);
+  document.addEventListener('visibilitychange',ping);
+  setInterval(ping,60000);
+})();
+</script>
 </body>
 </html>
