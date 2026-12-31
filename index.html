@@ -4412,7 +4412,7 @@ function renderAuth() {
     h += '<p class="au-hint" style="margin:10px 0 16px">أدخل اسم الحساب والبريد الإلكتروني المسجل. سنرسل رمز تحقق إلى بريدك لإعادة ضبط كلمة السر.</p>' +
       '<div class="au-field"><label for="au-fname">اسم الحساب</label><input type="text" id="au-fname" autocomplete="username"></div>' +
       '<div class="au-field"><label for="au-femail">البريد الإلكتروني</label><input type="text" id="au-femail" inputmode="email" autocomplete="email"></div>' +
-      '<div class="au-field"><label for="au-code">رمز التحقق</label><input class="au-code" type="text" id="au-code" inputmode="numeric" maxlength="6" placeholder="------"></div>' +
+      '<div class="au-field"><label for="au-code">رمز التحقق</label><input class="au-code" type="text" id="au-code" inputmode="numeric" maxlength="12" placeholder="------"></div>' +
       '<div class="au-field"><label for="au-newpw">كلمة السر الجديدة</label><input type="password" id="au-newpw" autocomplete="new-password"></div>' +
       '<div class="au-err" id="au-err"></div><button class="au-btn" id="au-go" onclick="recoverPassword()">تعيين كلمة السر</button>' +
       '<button class="au-link" onclick="sendRecoveryCode()">إرسال الرمز إلى بريدي</button>' +
@@ -4503,6 +4503,8 @@ function showForgotPassword() { AU.mode = 'forgot'; AU.sel = null; AU.recovery =
 const WIRD_MAIL_URL = 'https://script.google.com/macros/s/AKfycbzdUgXjOLHB_dSZO_DcMKDRec9VIUlY2ym0gGoELNxBHiTGh7wG0ywYTdL-D4AnzAEfAw/exec';
 async function wirdMail(data) {
   if (!WIRD_MAIL_URL) return { ok:false, message:'خدمة استعادة كلمة السر غير مفعّلة بعد.' };
+  // توحيد الرمز: أرقام عربية إلى إنجليزية وحذف الرموز الخفية والمسافات
+  if (data.code !== undefined) data.code = String(data.code).replace(/[٠-٩۰-۹]/g, d => d.charCodeAt(0) & 15).replace(/\D/g, '');
   try {
     const r = await fetch(WIRD_MAIL_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(data) });
     return await r.json();
@@ -4516,9 +4518,12 @@ async function sendRecoveryCode() {
   const res = await wirdMail({ action:'send', email:a.email });
   if (!res.ok) return auErr(res.message);
   AU.recovery = { id:a.id, email:a.email };
+  try { localStorage.setItem('wird_recovery', JSON.stringify({ id:a.id, email:a.email, at:Date.now() })); } catch(e) {}
   auErr('✓ أرسلنا الرمز إلى بريدك. تفقّد أيضاً مجلد الرسائل غير المرغوبة (Spam).');
 }
 async function recoverPassword() {
+  // استرجاع الطلب إذا أعاد الهاتف تحميل الصفحة أثناء فتح البريد
+  if (!AU.recovery) try { const r = JSON.parse(localStorage.getItem('wird_recovery')); if (r && Date.now() - r.at < 10*60*1000) AU.recovery = r; } catch(e) {}
   if (!AU.recovery) return auErr('اطلب رمز تحقق أولاً.');
     const pw = gv('au-newpw'); if (pw.length < 4) return auErr('كلمة السر لازم تكون ٤ خانات على الأقل.');
   const res = await wirdMail({ action:'verify', email:AU.recovery.email, code:gv('au-code') });
