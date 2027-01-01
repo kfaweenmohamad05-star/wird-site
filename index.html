@@ -2338,7 +2338,7 @@ html[data-theme="light"] .header-actions .settings-open{background:linear-gradie
       <button class="wd-btn" onclick="toggleProfileReset()">نسيت كلمة السر؟ إرسال رمز إلى بريدي</button>
       <div class="pf-reset-box" id="pf-reset-box">
         <div class="pf-reset-note">سننشئ رمز تحقق للبريد المسجل في حسابك. في ملف HTML المستقل سيظهر الرمز داخل الرسالة؛ الإرسال الفعلي يحتاج ربط خدمة بريد.</div>
-        <div class="au-field"><label for="pf-reset-code">رمز التحقق</label><input type="text" id="pf-reset-code" class="au-code" maxlength="6" inputmode="numeric" placeholder="------"></div>
+        <div class="au-field"><label for="pf-reset-code">رمز التحقق</label><input type="text" id="pf-reset-code" class="au-code" inputmode="numeric" placeholder="------"></div>
         <div class="au-field"><label for="pf-reset-new">كلمة السر الجديدة</label><input type="password" id="pf-reset-new" autocomplete="new-password"></div>
         <div class="pf-row"><button class="wd-btn" onclick="sendProfileResetCode()">إرسال رمز جديد</button><button class="wd-btn primary" onclick="resetProfilePassword()">تأكيد التغيير</button></div>
       </div>
@@ -4413,7 +4413,7 @@ function renderAuth() {
     h += '<p class="au-hint" style="margin:10px 0 16px">أدخل اسم الحساب والبريد الإلكتروني المسجل. سنرسل رمز تحقق إلى بريدك لإعادة ضبط كلمة السر.</p>' +
       '<div class="au-field"><label for="au-fname">اسم الحساب</label><input type="text" id="au-fname" autocomplete="username"></div>' +
       '<div class="au-field"><label for="au-femail">البريد الإلكتروني</label><input type="text" id="au-femail" inputmode="email" autocomplete="email"></div>' +
-      '<div class="au-field"><label for="au-code">رمز التحقق</label><input class="au-code" type="text" id="au-code" inputmode="numeric" maxlength="12" placeholder="------"></div>' +
+      '<div class="au-field"><label for="au-code">رمز التحقق</label><input class="au-code" type="text" id="au-code" inputmode="numeric" autocomplete="one-time-code" placeholder="------"></div>' +
       '<div class="au-field"><label for="au-newpw">كلمة السر الجديدة</label><input type="password" id="au-newpw" autocomplete="new-password"></div>' +
       '<div class="au-err" id="au-err"></div><button class="au-btn" id="au-go" onclick="recoverPassword()">تعيين كلمة السر</button>' +
       '<button class="au-link" onclick="sendRecoveryCode()">إرسال الرمز إلى بريدي</button>' +

@@ -30,3 +30,8 @@
     f.parentElement.before(row);paint();
   }
 })();
+// خانة رمز التحقق: تقبل اللصق مع فراغات أو أرقام عربية وتُبقي ٦ أرقام
+document.addEventListener('input',e=>{
+  if(e.target.id!=='au-code'&&e.target.id!=='pf-reset-code')return;
+  e.target.value=e.target.value.replace(/[٠-٩۰-۹]/g,d=>d.charCodeAt(0)&15).replace(/\D/g,'').slice(0,6);
+},true);
